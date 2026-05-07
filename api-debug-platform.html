@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>开放平台 · API 联调测试</title>
+  <!-- Vue 2 + Element UI -->
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/element-ui@2.15.14/lib/theme-chalk/index.css" />
+  <script src="https://cdn.jsdelivr.net/npm/element-ui@2.15.14/lib/index.js"></script>
+  <style>
+    /* ============================================================
+       全局 Reset & 基础
+    ============================================================ */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: #f0f2f7;
+      color: #303133;
+      min-height: 100vh;
+    }
+
+    /* ============================================================
+       顶部导航栏
+    ============================================================ */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      height: 56px;
+      padding: 0 24px;
+      background: #1a56db;
+      box-shadow: 0 2px 8px rgba(26, 86, 219, .3);
+    }
+
+    .top-nav__logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: .5px;
+    }
+
+    .top-nav__logo-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: rgba(255, 255, 255, .2);
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    .top-nav__divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, .3);
+      margin: 0 16px;
+    }
+
+    .top-nav__subtitle {
+      color: rgba(255, 255, 255, .85);
+      font-size: 14px;
+    }
+
+    .top-nav__spacer {
+      flex: 1;
+    }
+
+    .top-nav__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      background: rgba(255, 255, 255, .15);
+      border-radius: 20px;
+      color: rgba(255, 255, 255, .9);
+      font-size: 12px;
+    }
+
+    .top-nav__badge-dot {
+      width: 6px;
+      height: 6px;
+      background: #52c41a;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .4; }
+    }
+
+    /* ============================================================
+       主体布局
+    ============================================================ */
+    .main-layout {
+      display: flex;
+      height: calc(100vh - 56px);
+    }
+
+    /* ============================================================
+       左侧标签导航
+    ============================================================ */
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      width: 200px;
+      background: #fff;
+      border-right: 1px solid #e4e7ed;
+      padding: 16px 0;
+      flex-shrink: 0;
+    }
+
+    .side-nav__item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #606266;
+      transition: all .2s;
+      border-left: 3px solid transparent;
+      position: relative;
+    }
+
+    .side-nav__item:hover {
+      background: #f0f4ff;
+      color: #1a56db;
+    }
+
+    .side-nav__item--active {
+      background: #f0f4ff;
+      color: #1a56db;
+      border-left-color: #1a56db;
+      font-weight: 600;
+    }
+
+    .side-nav__item-icon {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .side-nav__item-badge {
+      position: absolute;
+      right: 12px;
+      padding: 1px 6px;
+      background: #e8f0fe;
+      color: #1a56db;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       主内容区
+    ============================================================ */
+    .main-content {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ============================================================
+       推荐测试用例模块
+    ============================================================ */
+    .test-cases-view {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .test-cases-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      background: #fff;
+      border-bottom: 1px solid #e4e7ed;
+      flex-shrink: 0;
+    }
+
+    .test-cases-header__title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+
+    .test-cases-header__desc {
+      font-size: 13px;
+      color: #909399;
+      margin-top: 2px;
+    }
+
+    .test-cases-header__actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .test-cases-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+    }
+
+    /* 分类筛选 */
+    .category-filter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .category-filter__label {
+      font-size: 13px;
+      color: #606266;
+      white-space: nowrap;
+    }
+
+    .category-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .2s;
+      border: 1px solid #dcdfe6;
+      background: #fff;
+      color: #606266;
+      user-select: none;
+    }
+
+    .category-tag:hover {
+      border-color: #1a56db;
+      color: #1a56db;
+    }
+
+    .category-tag--active {
+      background: #1a56db;
+      border-color: #1a56db;
+      color: #fff;
+    }
+
+    /* 用例分组标题 */
+    .case-group {
+      margin-bottom: 24px;
+    }
+
+    .case-group__title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #303133;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f0f2f5;
+    }
+
+    .case-group__title-dot {
+      width: 4px;
+      height: 16px;
+      background: #1a56db;
+      border-radius: 2px;
+    }
+
+    .case-group__count {
+      padding: 1px 8px;
+      background: #e8f0fe;
+      color: #1a56db;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 400;
+    }
+
+    /* 用例卡片网格 */
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 12px;
+    }
+
+    /* 用例卡片 */
+    .case-card {
+      background: #fff;
+      border: 1px solid #e4e7ed;
+      border-radius: 10px;
+      padding: 16px;
+      transition: all .2s;
+      cursor: default;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .case-card:hover {
+      border-color: #1a56db;
+      box-shadow: 0 4px 16px rgba(26, 86, 219, .12);
+      transform: translateY(-1px);
+    }
+
+    .case-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: #1a56db;
+      border-radius: 10px 0 0 10px;
+      opacity: 0;
+      transition: opacity .2s;
+    }
+
+    .case-card:hover::before {
+      opacity: 1;
+    }
+
+    .case-card__head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .case-card__name-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .case-card__method {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .method--get {
+      background: #e8f7e8;
+      color: #1f7a1f;
+    }
+
+    .method--post {
+      background: #e8f0fe;
+      color: #1a56db;
+    }
+
+    .method--put {
+      background: #fff3e0;
+      color: #e65100;
+    }
+
+    .method--delete {
+      background: #fce8e8;
+      color: #c62828;
+    }
+
+    .case-card__name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a2e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .case-card__recommend-icon {
+      color: #f5a623;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .case-card__path {
+      font-size: 12px;
+      color: #909399;
+      margin-bottom: 8px;
+      font-family: 'Menlo', 'Consolas', monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .case-card__desc {
+      font-size: 13px;
+      color: #606266;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .case-card__tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .case-tag {
+      padding: 2px 8px;
+      background: #f5f7fa;
+      border: 1px solid #e4e7ed;
+      border-radius: 4px;
+      font-size: 11px;
+      color: #606266;
+    }
+
+    .case-tag--scene {
+      background: #f0f4ff;
+      border-color: #c0cfff;
+      color: #3d6bea;
+    }
+
+    .case-card__footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid #f5f7fa;
+    }
+
+    .case-card__meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: #c0c4cc;
+    }
+
+    .case-card__meta-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .case-card__actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* ============================================================
+       在线调试模块
+    ============================================================ */
+    .debug-view {
+      display: flex;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* 左侧引用记录面板 */
+    .debug-history {
+      width: 260px;
+      flex-shrink: 0;
+      background: #fff;
+      border-right: 1px solid #e4e7ed;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .debug-history__header {
+      padding: 14px 16px;
+      border-bottom: 1px solid #f0f2f5;
+      font-size: 13px;
+      font-weight: 600;
+      color: #303133;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .debug-history__body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .history-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .15s;
+      margin-bottom: 4px;
+      border: 1px solid transparent;
+    }
+
+    .history-item:hover {
+      background: #f0f4ff;
+      border-color: #c0cfff;
+    }
+
+    .history-item--active {
+      background: #f0f4ff;
+      border-color: #1a56db;
+    }
+
+    .history-item__head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .history-item__name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #303133;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-item__path {
+      font-size: 11px;
+      color: #909399;
+      font-family: monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 200px;
+      color: #c0c4cc;
+    }
+
+    .history-empty__icon {
+      font-size: 36px;
+      margin-bottom: 8px;
+    }
+
+    .history-empty__text {
+      font-size: 13px;
+    }
+
+    /* 右侧调试主区域 */
+    .debug-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 请求配置区 */
+    .debug-request {
+      flex-shrink: 0;
+      background: #fff;
+      border-bottom: 1px solid #e4e7ed;
+    }
+
+    .debug-request__top {
+      padding: 16px 20px 0;
+    }
+
+    .debug-request__title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .debug-request__title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+
+    /* 引用来源提示条 */
+    .source-hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: linear-gradient(135deg, #f0f4ff 0%, #e8f3ff 100%);
+      border: 1px solid #c0cfff;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: #3d6bea;
+    }
+
+    .source-hint__icon {
+      flex-shrink: 0;
+    }
+
+    .source-hint__text {
+      flex: 1;
+    }
+
+    .source-hint__close {
+      cursor: pointer;
+      color: #909399;
+      font-size: 12px;
+    }
+
+    .source-hint__close:hover {
+      color: #606266;
+    }
+
+    /* URL 输入行 */
+    .url-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px 14px;
+    }
+
+    /* 参数 Tab */
+    .param-tabs {
+      border-top: 1px solid #f0f2f5;
+    }
+
+    .param-tabs ::v-deep .el-tabs__header {
+      margin: 0;
+      padding: 0 20px;
+    }
+
+    .param-tabs ::v-deep .el-tabs__nav-wrap::after {
+      display: none;
+    }
+
+    .param-tabs ::v-deep .el-tabs__item {
+      height: 40px;
+      line-height: 40px;
+      font-size: 13px;
+    }
+
+    .param-tabs ::v-deep .el-tabs__content {
+      padding: 16px 20px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    /* KV 编辑器 */
+    .kv-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kv-editor__row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kv-editor__check {
+      flex-shrink: 0;
+    }
+
+    .kv-editor__key {
+      flex: 1;
+    }
+
+    .kv-editor__val {
+      flex: 2;
+    }
+
+    .kv-editor__desc {
+      width: 120px;
+      flex-shrink: 0;
+    }
+
+    .kv-editor__remove {
+      flex-shrink: 0;
+      cursor: pointer;
+      color: #c0c4cc;
+      font-size: 16px;
+      transition: color .2s;
+    }
+
+    .kv-editor__remove:hover {
+      color: #f56c6c;
+    }
+
+    .kv-editor__add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #1a56db;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .kv-editor__add-btn:hover {
+      opacity: .8;
+    }
+
+    /* Body 编辑器 */
+    .body-editor {
+      position: relative;
+    }
+
+    .body-editor__textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 10px 12px;
+      font-family: 'Menlo', 'Consolas', monospace;
+      font-size: 13px;
+      color: #303133;
+      background: #fafbfc;
+      border: 1px solid #dcdfe6;
+      border-radius: 6px;
+      resize: vertical;
+      line-height: 1.6;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .body-editor__textarea:focus {
+      border-color: #1a56db;
+      background: #fff;
+    }
+
+    .body-editor__toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    /* 发送按钮区 */
+    .debug-send {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 12px 20px;
+      background: #fff;
+      border-top: 1px solid #f0f2f5;
+      flex-shrink: 0;
+    }
+
+    /* 响应区 */
+    .debug-response {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      margin-top: 8px;
+    }
+
+    .debug-response__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-bottom: 1px solid #f0f2f5;
+      flex-shrink: 0;
+    }
+
+    .debug-response__title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #303133;
+    }
+
+    .debug-response__meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .status-badge--success {
+      background: #e8f7e8;
+      color: #1f7a1f;
+    }
+
+    .status-badge--error {
+      background: #fce8e8;
+      color: #c62828;
+    }
+
+    .status-badge--pending {
+      background: #f5f7fa;
+      color: #909399;
+    }
+
+    .debug-response__time {
+      color: #909399;
+    }
+
+    .debug-response__body {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .debug-response__tabs {
+      height: 100%;
+    }
+
+    .debug-response__tabs ::v-deep .el-tabs__content {
+      height: calc(100% - 40px);
+      overflow: hidden;
+    }
+
+    .debug-response__tabs ::v-deep .el-tab-pane {
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    .response-body-pre {
+      padding: 16px 20px;
+      font-family: 'Menlo', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #303133;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .response-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 200px;
+      color: #c0c4cc;
+    }
+
+    .response-empty__icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .response-empty__text {
+      font-size: 14px;
+    }
+
+    /* JSON 语法高亮 */
+    .json-key { color: #1a56db; }
+    .json-string { color: #188038; }
+    .json-number { color: #b5600f; }
+    .json-bool { color: #7c4dff; }
+    .json-null { color: #999; }
+
+    /* 加载动画 */
+    .loading-pulse {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 120px;
+    }
+
+    .loading-pulse__dot {
+      width: 8px;
+      height: 8px;
+      background: #1a56db;
+      border-radius: 50%;
+      animation: dotBounce 1.2s infinite ease-in-out;
+    }
+
+    .loading-pulse__dot:nth-child(2) { animation-delay: .15s; }
+    .loading-pulse__dot:nth-child(3) { animation-delay: .3s; }
+
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: .4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ============================================================
+       Element UI 覆盖
+    ============================================================ */
+    .el-button--primary {
+      background: #1a56db;
+      border-color: #1a56db;
+    }
+
+    .el-button--primary:hover,
+    .el-button--primary:focus {
+      background: #1447c0;
+      border-color: #1447c0;
+    }
+
+    ::v-deep .el-tabs__item.is-active {
+      color: #1a56db;
+    }
+
+    ::v-deep .el-tabs__active-bar {
+      background: #1a56db;
+    }
+
+    ::v-deep .el-input__inner:focus {
+      border-color: #1a56db;
+    }
+
+    /* 滚动条美化 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #dcdfe6;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #c0c4cc;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- 顶部导航 -->
+  <div class="top-nav">
+    <div class="top-nav__logo">
+      <div class="top-nav__logo-icon">🔌</div>
+      开放平台
+    </div>
+    <div class="top-nav__divider"></div>
+    <span class="top-nav__subtitle">API 联调测试</span>
+    <div class="top-nav__spacer"></div>
+    <div class="top-nav__badge">
+      <div class="top-nav__badge-dot"></div>
+      测试环境 · v2.3.1
+    </div>
+  </div>
+
+  <!-- 主体布局 -->
+  <div class="main-layout">
+    <!-- 左侧导航 -->
+    <div class="side-nav">
+      <div
+        v-for="item in navItems"
+        :key="item.key"
+        class="side-nav__item"
+        :class="{ 'side-nav__item--active': activeNav === item.key }"
+        @click="handleNavClick(item.key)"
+      >
+        <span class="side-nav__item-icon">{{ item.icon }}</span>
+        <span>{{ item.label }}</span>
+        <span v-if="item.badge" class="side-nav__item-badge">{{ item.badge }}</span>
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+
+      <!-- ====================================================
+           推荐测试用例 模块
+      ==================================================== -->
+      <div v-if="activeNav === 'cases'" class="test-cases-view">
+        <!-- 头部 -->
+        <div class="test-cases-header">
+          <div>
+            <div class="test-cases-header__title">📋 推荐测试用例</div>
+            <div class="test-cases-header__desc">覆盖主要业务场景，联调前建议逐一验证</div>
+          </div>
+          <div class="test-cases-header__actions">
+            <el-input
+              v-model="caseSearchKeyword"
+              placeholder="搜索用例名称 / 接口路径"
+              size="small"
+              style="width: 220px;"
+              clearable
+              prefix-icon="el-icon-search"
+            />
+            <el-select
+              v-model="caseSortBy"
+              size="small"
+              style="width: 130px;"
+              placeholder="排序方式"
+            >
+              <el-option label="推荐优先" value="recommend" />
+              <el-option label="接口路径" value="path" />
+              <el-option label="更新时间" value="updated" />
+            </el-select>
+          </div>
+        </div>
+
+        <!-- 内容体 -->
+        <div class="test-cases-body">
+          <!-- 分类筛选 -->
+          <div class="category-filter">
+            <span class="category-filter__label">分类：</span>
+            <span
+              v-for="cat in caseCategories"
+              :key="cat.value"
+              class="category-tag"
+              :class="{ 'category-tag--active': activeCaseCategory === cat.value }"
+              @click="activeCaseCategory = cat.value"
+            >
+              {{ cat.label }}
+              <span v-if="cat.value !== 'all'" style="margin-left:4px;opacity:.7;">
+                {{ getCategoryCount(cat.value) }}
+              </span>
+            </span>
+          </div>
+
+          <!-- 用例分组 -->
+          <div
+            v-for="group in filteredCaseGroups"
+            :key="group.category"
+            class="case-group"
+          >
+            <div class="case-group__title">
+              <div class="case-group__title-dot"></div>
+              {{ group.categoryLabel }}
+              <span class="case-group__count">{{ group.cases.length }} 个用例</span>
+            </div>
+            <div class="case-grid">
+              <div
+                v-for="caseItem in group.cases"
+                :key="caseItem.id"
+                class="case-card"
+              >
+                <div class="case-card__head">
+                  <div class="case-card__name-area">
+                    <span
+                      class="case-card__method"
+                      :class="'method--' + caseItem.method.toLowerCase()"
+                    >{{ caseItem.method }}</span>
+                    <span class="case-card__name" :title="caseItem.name">{{ caseItem.name }}</span>
+                  </div>
+                  <span v-if="caseItem.recommended" class="case-card__recommend-icon" title="强烈推荐">⭐</span>
+                </div>
+                <div class="case-card__path">{{ caseItem.path }}</div>
+                <div class="case-card__desc">{{ caseItem.description }}</div>
+                <div class="case-card__tags">
+                  <span
+                    v-for="tag in caseItem.tags"
+                    :key="tag"
+                    class="case-tag"
+                  >{{ tag }}</span>
+                  <span
+                    v-for="scene in caseItem.scenes"
+                    :key="scene"
+                    class="case-tag case-tag--scene"
+                  >{{ scene }}</span>
+                </div>
+                <div class="case-card__footer">
+                  <div class="case-card__meta">
+                    <span class="case-card__meta-item">
+                      <i class="el-icon-time"></i>
+                      {{ caseItem.updatedAt }}
+                    </span>
+                    <span class="case-card__meta-item">
+                      <i class="el-icon-user"></i>
+                      {{ caseItem.author }}
+                    </span>
+                  </div>
+                  <div class="case-card__actions">
+                    <el-button size="mini" @click="handlePreviewCase(caseItem)">
+                      <i class="el-icon-view"></i> 查看
+                    </el-button>
+                    <el-button
+                      type="primary"
+                      size="mini"
+                      @click="handleApplyCase(caseItem)"
+                    >
+                      <i class="el-icon-right"></i> 引用到调试
+                    </el-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 空状态 -->
+          <div v-if="filteredCaseGroups.length === 0" style="text-align:center;padding:60px 0;color:#c0c4cc;">
+            <div style="font-size:48px;margin-bottom:12px;">🔍</div>
+            <div style="font-size:14px;">未找到匹配的测试用例</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           在线调试 模块
+      ==================================================== -->
+      <div v-if="activeNav === 'debug'" class="debug-view">
+
+        <!-- 左侧：已引用用例历史 -->
+        <div class="debug-history">
+          <div class="debug-history__header">
+            <span>📌 已引用用例</span>
+            <el-button
+              v-if="appliedHistory.length > 0"
+              type="text"
+              size="mini"
+              style="color:#f56c6c;"
+              @click="clearHistory"
+            >清空</el-button>
+          </div>
+          <div class="debug-history__body">
+            <template v-if="appliedHistory.length > 0">
+              <div
+                v-for="(item, index) in appliedHistory"
+                :key="index"
+                class="history-item"
+                :class="{ 'history-item--active': currentHistoryIndex === index }"
+                @click="handleLoadHistory(item, index)"
+              >
+                <div class="history-item__head">
+                  <span
+                    class="case-card__method"
+                    :class="'method--' + item.method.toLowerCase()"
+                    style="font-size:10px;padding:1px 6px;"
+                  >{{ item.method }}</span>
+                  <span class="history-item__name">{{ item.name }}</span>
+                </div>
+                <div class="history-item__path">{{ item.path }}</div>
+              </div>
+            </template>
+            <div v-else class="history-empty">
+              <div class="history-empty__icon">📭</div>
+              <div class="history-empty__text">暂无引用记录</div>
+              <div style="font-size:12px;color:#dcdfe6;margin-top:4px;">在用例列表点击「引用到调试」</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：调试主区域 -->
+        <div class="debug-main">
+          <!-- 请求配置区 -->
+          <div class="debug-request">
+            <div class="debug-request__top">
+              <div class="debug-request__title-row">
+                <span class="debug-request__title">⚡ 在线调试</span>
+                <el-button size="mini" @click="handleResetDebug">
+                  <i class="el-icon-refresh"></i> 重置
+                </el-button>
+              </div>
+
+              <!-- 引用来源提示 -->
+              <div v-if="sourceHint" class="source-hint">
+                <span class="source-hint__icon">🔗</span>
+                <span class="source-hint__text">
+                  已引用用例：<strong>{{ sourceHint.name }}</strong>
+                  <span style="color:#909399;margin-left:8px;">{{ sourceHint.category }}</span>
+                </span>
+                <span class="source-hint__close" @click="sourceHint = null">✕</span>
+              </div>
+            </div>
+
+            <!-- URL 输入行 -->
+            <div class="url-row">
+              <el-select
+                v-model="debugMethod"
+                size="small"
+                style="width: 110px; flex-shrink: 0;"
+              >
+                <el-option
+                  v-for="m in httpMethods"
+                  :key="m"
+                  :label="m"
+                  :value="m"
+                />
+              </el-select>
+              <el-input
+                v-model="debugPath"
+                size="small"
+                placeholder="/v1/api/your-endpoint"
+                style="flex: 1;"
+              >
+                <template #prepend>
+                  <el-select
+                    v-model="debugEnv"
+                    style="width: 120px;"
+                    size="small"
+                  >
+                    <el-option label="测试环境" value="test" />
+                    <el-option label="预发布" value="pre" />
+                  </el-select>
+                </template>
+              </el-input>
+            </div>
+
+            <!-- 参数 Tab -->
+            <div class="param-tabs">
+              <el-tabs v-model="debugParamTab" size="small">
+                <!-- Headers -->
+                <el-tab-pane name="headers">
+                  <span slot="label">
+                    Headers
+                    <el-badge
+                      v-if="activeHeaderCount > 0"
+                      :value="activeHeaderCount"
+                      style="margin-left:4px;"
+                      type="info"
+                    />
+                  </span>
+                  <div class="kv-editor">
+                    <div
+                      v-for="(row, idx) in debugHeaders"
+                      :key="idx"
+                      class="kv-editor__row"
+                    >
+                      <el-checkbox v-model="row.enabled" class="kv-editor__check" />
+                      <el-input
+                        v-model="row.key"
+                        size="mini"
+                        placeholder="Header 名称"
+                        class="kv-editor__key"
+                      />
+                      <el-input
+                        v-model="row.value"
+                        size="mini"
+                        placeholder="值"
+                        class="kv-editor__val"
+                      />
+                      <el-input
+                        v-model="row.desc"
+                        size="mini"
+                        placeholder="备注"
+                        class="kv-editor__desc"
+                      />
+                      <span class="kv-editor__remove" @click="removeHeader(idx)">×</span>
+                    </div>
+                    <span class="kv-editor__add-btn" @click="addHeader">
+                      <i class="el-icon-plus"></i> 添加 Header
+                    </span>
+                  </div>
+                </el-tab-pane>
+
+                <!-- Query Params -->
+                <el-tab-pane name="params">
+                  <span slot="label">
+                    Query Params
+                    <el-badge
+                      v-if="activeParamCount > 0"
+                      :value="activeParamCount"
+                      style="margin-left:4px;"
+                      type="info"
+                    />
+                  </span>
+                  <div class="kv-editor">
+                    <div
+                      v-for="(row, idx) in debugParams"
+                      :key="idx"
+                      class="kv-editor__row"
+                    >
+                      <el-checkbox v-model="row.enabled" class="kv-editor__check" />
+                      <el-input
+                        v-model="row.key"
+                        size="mini"
+                        placeholder="参数名"
+                        class="kv-editor__key"
+                      />
+                      <el-input
+                        v-model="row.value"
+                        size="mini"
+                        placeholder="值"
+                        class="kv-editor__val"
+                      />
+                      <el-input
+                        v-model="row.desc"
+                        size="mini"
+                        placeholder="备注"
+                        class="kv-editor__desc"
+                      />
+                      <span class="kv-editor__remove" @click="removeParam(idx)">×</span>
+                    </div>
+                    <span class="kv-editor__add-btn" @click="addParam">
+                      <i class="el-icon-plus"></i> 添加参数
+                    </span>
+                  </div>
+                </el-tab-pane>
+
+                <!-- Body -->
+                <el-tab-pane name="body" label="Body">
+                  <div class="body-editor">
+                    <div class="body-editor__toolbar">
+                      <el-radio-group v-model="bodyType" size="mini">
+                        <el-radio-button label="none">none</el-radio-button>
+                        <el-radio-button label="json">JSON</el-radio-button>
+                        <el-radio-button label="form">form-data</el-radio-button>
+                        <el-radio-button label="raw">raw</el-radio-button>
+                      </el-radio-group>
+                      <el-button
+                        v-if="bodyType === 'json'"
+                        size="mini"
+                        @click="handleFormatBody"
+                      >格式化</el-button>
+                    </div>
+                    <textarea
+                      v-if="bodyType !== 'none'"
+                      v-model="debugBody"
+                      class="body-editor__textarea"
+                      :placeholder="bodyPlaceholder"
+                    ></textarea>
+                    <div v-else style="color:#c0c4cc;font-size:13px;padding:8px 0;">
+                      当前请求不携带 Body
+                    </div>
+                  </div>
+                </el-tab-pane>
+
+                <!-- Auth -->
+                <el-tab-pane name="auth" label="Auth">
+                  <el-form label-width="100px" size="small">
+                    <el-form-item label="认证类型">
+                      <el-select v-model="authType" style="width:180px;">
+                        <el-option label="无认证" value="none" />
+                        <el-option label="Bearer Token" value="bearer" />
+                        <el-option label="API Key" value="apikey" />
+                        <el-option label="Basic Auth" value="basic" />
+                      </el-select>
+                    </el-form-item>
+                    <el-form-item v-if="authType === 'bearer'" label="Token">
+                      <el-input
+                        v-model="authToken"
+                        placeholder="输入 Bearer Token"
+                        style="width:320px;"
+                        show-password
+                      />
+                    </el-form-item>
+                    <el-form-item v-if="authType === 'apikey'" label="API Key">
+                      <el-input
+                        v-model="authToken"
+                        placeholder="输入 API Key"
+                        style="width:320px;"
+                        show-password
+                      />
+                    </el-form-item>
+                    <template v-if="authType === 'basic'">
+                      <el-form-item label="用户名">
+                        <el-input v-model="authUser" placeholder="username" style="width:200px;" />
+                      </el-form-item>
+                      <el-form-item label="密码">
+                        <el-input v-model="authPassword" placeholder="password" style="width:200px;" show-password />
+                      </el-form-item>
+                    </template>
+                  </el-form>
+                </el-tab-pane>
+              </el-tabs>
+            </div>
+          </div>
+
+          <!-- 发送按钮区 -->
+          <div class="debug-send">
+            <el-tag v-if="debugEnv === 'test'" type="warning" size="small" effect="light">⚠️ 测试环境</el-tag>
+            <el-tag v-if="debugEnv === 'pre'" type="danger" size="small" effect="light">🔴 预发布</el-tag>
+            <el-button size="small" @click="handleSaveToHistory">
+              <i class="el-icon-star-off"></i> 保存用例
+            </el-button>
+            <el-button
+              type="primary"
+              size="small"
+              :loading="sending"
+              :disabled="!debugPath"
+              @click="handleSendRequest"
+            >
+              <i class="el-icon-s-promotion"></i>
+              {{ sending ? '请求中...' : '发送请求' }}
+            </el-button>
+          </div>
+
+          <!-- 响应区 -->
+          <div class="debug-response">
+            <div class="debug-response__header">
+              <span class="debug-response__title">响应结果</span>
+              <div v-if="response" class="debug-response__meta">
+                <span
+                  class="status-badge"
+                  :class="getStatusClass(response.status)"
+                >
+                  {{ response.status }} {{ response.statusText }}
+                </span>
+                <span class="debug-response__time">
+                  <i class="el-icon-time"></i> {{ response.time }}ms
+                </span>
+                <span class="debug-response__time">
+                  <i class="el-icon-document"></i> {{ response.size }}
+                </span>
+                <el-button size="mini" @click="handleCopyResponse">
+                  <i class="el-icon-copy-document"></i> 复制
+                </el-button>
+              </div>
+            </div>
+            <div class="debug-response__body">
+              <!-- 加载中 -->
+              <div v-if="sending" class="loading-pulse">
+                <div class="loading-pulse__dot"></div>
+                <div class="loading-pulse__dot"></div>
+                <div class="loading-pulse__dot"></div>
+              </div>
+
+              <!-- 有响应 -->
+              <el-tabs
+                v-else-if="response"
+                v-model="responseTab"
+                class="debug-response__tabs"
+                style="padding:0 20px;height:100%;"
+              >
+                <el-tab-pane label="Body" name="body">
+                  <pre
+                    class="response-body-pre"
+                    v-html="highlightedResponse"
+                  ></pre>
+                </el-tab-pane>
+                <el-tab-pane label="Headers" name="headers">
+                  <div style="padding:12px 0;">
+                    <div
+                      v-for="(val, key) in response.headers"
+                      :key="key"
+                      style="display:flex;gap:16px;padding:6px 0;border-bottom:1px solid #f5f7fa;font-size:13px;"
+                    >
+                      <span style="width:200px;color:#606266;font-weight:600;word-break:break-all;">{{ key }}</span>
+                      <span style="flex:1;color:#303133;word-break:break-all;">{{ val }}</span>
+                    </div>
+                  </div>
+                </el-tab-pane>
+                <el-tab-pane label="原始报文" name="raw">
+                  <pre class="response-body-pre" style="color:#606266;">{{ response.raw }}</pre>
+                </el-tab-pane>
+              </el-tabs>
+
+              <!-- 空状态 -->
+              <div v-else class="response-empty">
+                <div class="response-empty__icon">📡</div>
+                <div class="response-empty__text">点击「发送请求」查看响应结果</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end main-content -->
+  </div><!-- end main-layout -->
+
+  <!-- 用例预览弹窗 -->
+  <el-dialog
+    :visible.sync="previewDialogVisible"
+    :title="previewCase ? previewCase.name : ''"
+    width="660px"
+    top="8vh"
+  >
+    <template v-if="previewCase">
+      <el-descriptions :column="2" border size="small" style="margin-bottom:16px;">
+        <el-descriptions-item label="接口路径">
+          <code>{{ previewCase.path }}</code>
+        </el-descriptions-item>
+        <el-descriptions-item label="请求方法">
+          <span
+            class="case-card__method"
+            :class="'method--' + previewCase.method.toLowerCase()"
+          >{{ previewCase.method }}</span>
+        </el-descriptions-item>
+        <el-descriptions-item label="分类">{{ previewCase.categoryLabel }}</el-descriptions-item>
+        <el-descriptions-item label="更新时间">{{ previewCase.updatedAt }}</el-descriptions-item>
+        <el-descriptions-item label="场景标签" :span="2">
+          <el-tag
+            v-for="scene in previewCase.scenes"
+            :key="scene"
+            type="info"
+            size="mini"
+            style="margin-right:6px;"
+          >{{ scene }}</el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="用例描述" :span="2">{{ previewCase.description }}</el-descriptions-item>
+      </el-descriptions>
+
+      <div style="font-size:13px;font-weight:600;color:#303133;margin-bottom:8px;">请求 Headers</div>
+      <el-table :data="previewCase.headers" size="mini" border style="margin-bottom:16px;">
+        <el-table-column prop="key" label="Key" width="180" />
+        <el-table-column prop="value" label="Value" />
+        <el-table-column prop="desc" label="说明" width="120" />
+      </el-table>
+
+      <template v-if="previewCase.params && previewCase.params.length > 0">
+        <div style="font-size:13px;font-weight:600;color:#303133;margin-bottom:8px;">Query Params</div>
+        <el-table :data="previewCase.params" size="mini" border style="margin-bottom:16px;">
+          <el-table-column prop="key" label="参数名" width="180" />
+          <el-table-column prop="value" label="示例值" />
+          <el-table-column prop="desc" label="说明" width="120" />
+        </el-table>
+      </template>
+
+      <template v-if="previewCase.body">
+        <div style="font-size:13px;font-weight:600;color:#303133;margin-bottom:8px;">Body</div>
+        <pre style="background:#f8f9fa;padding:12px;border-radius:6px;font-size:12px;line-height:1.6;overflow:auto;max-height:200px;">{{ formatJson(previewCase.body) }}</pre>
+      </template>
+
+      <template v-if="previewCase.expectedResponse">
+        <div style="font-size:13px;font-weight:600;color:#303133;margin:16px 0 8px;">期望响应示例</div>
+        <pre style="background:#f0f9f0;padding:12px;border-radius:6px;font-size:12px;line-height:1.6;overflow:auto;max-height:200px;color:#188038;">{{ formatJson(previewCase.expectedResponse) }}</pre>
+      </template>
+    </template>
+    <span slot="footer">
+      <el-button @click="previewDialogVisible = false">关闭</el-button>
+      <el-button type="primary" @click="handleApplyFromPreview">
+        <i class="el-icon-right"></i> 引用到调试
+      </el-button>
+    </span>
+  </el-dialog>
+
+</div>
+
+<script>
+new Vue({
+  el: '#app',
+  data() {
+    return {
+      // ── 导航 ──────────────────────────────────────────
+      activeNav: 'cases',
+      navItems: [
+        { key: 'cases', icon: '📋', label: '推荐测试用例', badge: '12' },
+        { key: 'debug', icon: '⚡', label: '在线调试', badge: null },
+      ],
+
+      // ── 测试用例 ────────────────────────────────────────
+      caseSearchKeyword: '',
+      caseSortBy: 'recommend',
+      activeCaseCategory: 'all',
+      caseCategories: [
+        { value: 'all', label: '全部' },
+        { value: 'auth', label: '认证鉴权' },
+        { value: 'order', label: '订单查询' },
+        { value: 'policy', label: '保单管理' },
+        { value: 'risk', label: '风控接口' },
+        { value: 'callback', label: '回调通知' },
+      ],
+      allCases: [
+        // ── 认证鉴权 ──
+        {
+          id: 'c001',
+          name: '获取访问令牌',
+          method: 'POST',
+          path: '/v1/auth/token',
+          category: 'auth',
+          categoryLabel: '认证鉴权',
+          description: '使用 client_id + client_secret 换取 access_token，所有 API 调用前必须先完成此步骤。',
+          tags: ['必须', '基础'],
+          scenes: ['正常登录', '令牌刷新'],
+          recommended: true,
+          author: '平台组',
+          updatedAt: '04-18',
+          headers: [
+            { key: 'Content-Type', value: 'application/json', desc: '必填' },
+          ],
+          params: [],
+          body: { client_id: 'your_client_id', client_secret: 'your_secret', grant_type: 'client_credentials' },
+          expectedResponse: { access_token: 'eyJhbGciOiJSUzI1...', token_type: 'Bearer', expires_in: 7200 },
+        },
+        {
+          id: 'c002',
+          name: '令牌过期场景',
+          method: 'GET',
+          path: '/v1/order/list',
+          category: 'auth',
+          categoryLabel: '认证鉴权',
+          description: '使用已过期的 access_token 发起请求，验证系统是否正确返回 401 及 error_code。',
+          tags: ['异常场景'],
+          scenes: ['401 验证'],
+          recommended: true,
+          author: '平台组',
+          updatedAt: '04-18',
+          headers: [
+            { key: 'Authorization', value: 'Bearer EXPIRED_TOKEN', desc: '过期令牌' },
+            { key: 'X-App-Id', value: 'demo_app', desc: '应用ID' },
+          ],
+          params: [{ key: 'page', value: '1', desc: '' }, { key: 'size', value: '10', desc: '' }],
+          body: null,
+          expectedResponse: { code: 401, message: 'Token expired', error_code: 'AUTH_TOKEN_EXPIRED' },
+        },
+        // ── 订单查询 ──
+        {
+          id: 'c003',
+          name: '分页查询订单列表',
+          method: 'GET',
+          path: '/v1/order/list',
+          category: 'order',
+          categoryLabel: '订单查询',
+          description: '按时间范围和状态分页查询订单，验证分页参数、排序字段及返回字段完整性。',
+          tags: ['核心', '分页'],
+          scenes: ['正常查询', '空结果'],
+          recommended: true,
+          author: '业务组',
+          updatedAt: '04-20',
+          headers: [
+            { key: 'Authorization', value: 'Bearer {{access_token}}', desc: '令牌' },
+            { key: 'X-App-Id', value: 'demo_app', desc: '应用ID' },
+          ],
+          params: [
+            { key: 'page', value: '1', desc: '页码' },
+            { key: 'size', value: '20', desc: '每页数量' },
+            { key: 'status', value: 'PAID', desc: '订单状态' },
+            { key: 'start_date', value: '2026-01-01', desc: '开始日期' },
+            { key: 'end_date', value: '2026-04-25', desc: '结束日期' },
+          ],
+          body: null,
+          expectedResponse: { code: 0, data: { list: [], total: 0, page: 1, size: 20 } },
+        },
+        {
+          id: 'c004',
+          name: '查询订单详情',
+          method: 'GET',
+          path: '/v1/order/{orderId}',
+          category: 'order',
+          categoryLabel: '订单查询',
+          description: '根据订单号查询完整订单信息，包含货物明细、金额、状态流转记录。',
+          tags: ['核心'],
+          scenes: ['有效订单', '订单不存在 404'],
+          recommended: false,
+          author: '业务组',
+          updatedAt: '04-21',
+          headers: [
+            { key: 'Authorization', value: 'Bearer {{access_token}}', desc: '令牌' },
+            { key: 'X-App-Id', value: 'demo_app', desc: '应用ID' },
+          ],
+          params: [],
+          body: null,
+          expectedResponse: { code: 0, data: { orderId: 'ORD202604250001', status: 'PAID', amount: 58000 } },
+        },
+        // ── 保单管理 ──
+        {
+          id: 'c005',
+          name: '创建投保申请',
+          method: 'POST',
+          path: '/v1/policy/apply',
+          category: 'policy',
+          categoryLabel: '保单管理',
+          description: '提交新的投保申请，包含被保险人信息、险种、保额等核心字段，测试必填项校验与业务规则。',
+          tags: ['核心', '写接口'],
+          scenes: ['正常投保', '参数缺失 400', '业务规则拦截'],
+          recommended: true,
+          author: '保单组',
+          updatedAt: '04-22',
+          headers: [
+            { key: 'Authorization', value: 'Bearer {{access_token}}', desc: '令牌' },
+            { key: 'Content-Type', value: 'application/json', desc: '必填' },
+            { key: 'X-Idempotency-Key', value: 'uuid-xxxx-xxxx', desc: '幂等Key' },
+          ],
+          params: [],
+          body: {
+            policyType: 'EXPORT_CREDIT',
+            insuredName: '测试有限公司',
+            insuredNo: '91110000XXXXXXXX',
+            amount: 500000,
+            currency: 'USD',
+            startDate: '2026-05-01',
+            endDate: '2026-12-31',
+          },
+          expectedResponse: { code: 0, data: { applyNo: 'APP202604250001', status: 'PENDING' } },
+        },
+        {
+          id: 'c006',
+          name: '查询保单状态',
+          method: 'GET',
+          path: '/v1/policy/{applyNo}',
+          category: 'policy',
+          categoryLabel: '保单管理',
+          description: '通过申请号查询保单审核状态及保单详情，验证状态枚举值与字段映射正确性。',
+          tags: ['核心'],
+          scenes: ['审核中', '已承保', '拒保'],
+          recommended: false,
+          author: '保单组',
+          updatedAt: '04-22',
+          headers: [
+            { key: 'Authorization', value: 'Bearer {{access_token}}', desc: '令牌' },
+          ],
+          params: [],
+          body: null,
+          expectedResponse: { code: 0, data: { applyNo: 'APP202604250001', status: 'APPROVED', policyNo: 'POL202604250001' } },
+        },
+        // ── 风控接口 ──
+        {
+          id: 'c007',
+          name: '企业风险查询',
+          method: 'POST',
+          path: '/v1/risk/enterprise/query',
+          category: 'risk',
+          categoryLabel: '风控接口',
+          description: '查询买方企业的信用评分及风险等级，测试正常企业、黑名单企业及查询不到数据三种场景。',
+          tags: ['核心', '风控'],
+          scenes: ['低风险', '高风险', '数据缺失'],
+          recommended: true,
+          author: '风控组',
+          updatedAt: '04-15',
+          headers: [
+            { key: 'Authorization', value: 'Bearer {{access_token}}', desc: '令牌' },
+            { key: 'Content-Type', value: 'application/json', desc: '必填' },
+          ],
+          params: [],
+          body: { enterpriseName: '测试买家公司', country: 'US', businessId: 'US123456789' },
+          expectedResponse: { code: 0, data: { riskLevel: 'LOW', creditScore: 85, recommendation: 'APPROVE' } },
+        },
+        {
+          id: 'c008',
+          name: '国家风险查询',
+          method: 'GET',
+          path: '/v1/risk/country',
+          category: 'risk',
+          categoryLabel: '风控接口',
+          description: '查询目标国家的综合风险等级，包含政治风险、贸易管制、汇率波动等维度评分。',
+          tags: ['风控'],
+          scenes: ['正常查询'],
+          recommended: false,
+          author: '风控组',
+          updatedAt: '04-10',
+          headers: [
+            { key: 'Authorization', value: 'Bearer {{access_token}}', desc: '令牌' },
+          ],
+          params: [{ key: 'countryCode', value: 'US', desc: 'ISO 3166-1 alpha-2' }],
+          body: null,
+          expectedResponse: { code: 0, data: { countryCode: 'US', riskLevel: 'LOW', score: 88 } },
+        },
+        // ── 回调通知 ──
+        {
+          id: 'c009',
+          name: '保单状态变更回调',
+          method: 'POST',
+          path: '/your-callback/policy/status',
+          category: 'callback',
+          categoryLabel: '回调通知',
+          description: '平台主动推送保单状态变更通知至客户系统，客户需按此格式实现回调接口并返回 {"code":0}。',
+          tags: ['回调', '被动接收'],
+          scenes: ['承保成功', '拒保通知', '理赔更新'],
+          recommended: true,
+          author: '平台组',
+          updatedAt: '04-23',
+          headers: [
+            { key: 'Content-Type', value: 'application/json', desc: '' },
+            { key: 'X-Signature', value: 'sha256=xxxxxxx', desc: '签名验证' },
+          ],
+          params: [],
+          body: {
+            eventType: 'POLICY_STATUS_CHANGED',
+            eventId: 'EVT202604250001',
+            timestamp: 1745552400,
+            data: { applyNo: 'APP202604250001', oldStatus: 'PENDING', newStatus: 'APPROVED' },
+          },
+          expectedResponse: { code: 0 },
+        },
+        {
+          id: 'c010',
+          name: '理赔进度回调',
+          method: 'POST',
+          path: '/your-callback/claim/progress',
+          category: 'callback',
+          categoryLabel: '回调通知',
+          description: '理赔案件进度更新通知，包含案件编号、当前处理阶段及预计完成时间。',
+          tags: ['回调'],
+          scenes: ['理赔受理', '理赔审核', '理赔结案'],
+          recommended: false,
+          author: '平台组',
+          updatedAt: '04-20',
+          headers: [
+            { key: 'Content-Type', value: 'application/json', desc: '' },
+            { key: 'X-Signature', value: 'sha256=xxxxxxx', desc: '签名验证' },
+          ],
+          params: [],
+          body: {
+            eventType: 'CLAIM_PROGRESS',
+            claimNo: 'CLM202604250001',
+            stage: 'UNDER_REVIEW',
+            estimatedDate: '2026-05-10',
+          },
+          expectedResponse: { code: 0 },
+        },
+        // 额外两个
+        {
+          id: 'c011',
+          name: '幂等重复提交验证',
+          method: 'POST',
+          path: '/v1/policy/apply',
+          category: 'policy',
+          categoryLabel: '保单管理',
+          description: '使用相同的 X-Idempotency-Key 重复发起投保申请，验证接口幂等性，系统应返回原始申请结果而非重复创建。',
+          tags: ['幂等', '异常场景'],
+          scenes: ['重复请求'],
+          recommended: true,
+          author: '保单组',
+          updatedAt: '04-23',
+          headers: [
+            { key: 'Authorization', value: 'Bearer {{access_token}}', desc: '令牌' },
+            { key: 'Content-Type', value: 'application/json', desc: '必填' },
+            { key: 'X-Idempotency-Key', value: 'same-key-as-first-request', desc: '与首次相同' },
+          ],
+          params: [],
+          body: {
+            policyType: 'EXPORT_CREDIT',
+            insuredName: '测试有限公司',
+            insuredNo: '91110000XXXXXXXX',
+            amount: 500000,
+          },
+          expectedResponse: { code: 0, data: { applyNo: 'APP202604250001', idempotent: true } },
+        },
+        {
+          id: 'c012',
+          name: '签名验证失败场景',
+          method: 'POST',
+          path: '/your-callback/policy/status',
+          category: 'callback',
+          categoryLabel: '回调通知',
+          description: '使用错误签名接收回调，验证客户系统的签名校验逻辑是否能正确拦截并返回 400。',
+          tags: ['签名', '安全'],
+          scenes: ['签名失败'],
+          recommended: false,
+          author: '安全组',
+          updatedAt: '04-19',
+          headers: [
+            { key: 'Content-Type', value: 'application/json', desc: '' },
+            { key: 'X-Signature', value: 'sha256=invalid_signature', desc: '错误签名' },
+          ],
+          params: [],
+          body: { eventType: 'POLICY_STATUS_CHANGED', eventId: 'EVT_TEST' },
+          expectedResponse: { code: 400, message: 'Signature verification failed' },
+        },
+      ],
+
+      // 用例预览弹窗
+      previewDialogVisible: false,
+      previewCase: null,
+
+      // ── 在线调试 ────────────────────────────────────────
+      debugEnv: 'test',
+      debugMethod: 'POST',
+      debugPath: '',
+      debugParamTab: 'headers',
+      debugHeaders: [
+        { enabled: true, key: 'Authorization', value: 'Bearer ', desc: '访问令牌' },
+        { enabled: true, key: 'Content-Type', value: 'application/json', desc: '' },
+        { enabled: false, key: '', value: '', desc: '' },
+      ],
+      debugParams: [
+        { enabled: false, key: '', value: '', desc: '' },
+      ],
+      bodyType: 'json',
+      debugBody: '',
+      authType: 'bearer',
+      authToken: '',
+      authUser: '',
+      authPassword: '',
+      httpMethods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+      sending: false,
+      response: null,
+      responseTab: 'body',
+      sourceHint: null,
+
+      // 已引用历史
+      appliedHistory: [],
+      currentHistoryIndex: -1,
+    };
+  },
+  computed: {
+    /** 根据搜索词+分类过滤后的分组数据 */
+    filteredCaseGroups() {
+      const keyword = this.caseSearchKeyword.trim().toLowerCase();
+      const activeCat = this.activeCaseCategory;
+
+      let filtered = this.allCases.filter(c => {
+        const matchCat = activeCat === 'all' || c.category === activeCat;
+        const matchKw = !keyword
+          || c.name.toLowerCase().includes(keyword)
+          || c.path.toLowerCase().includes(keyword)
+          || c.description.toLowerCase().includes(keyword);
+        return matchCat && matchKw;
+      });
+
+      // 排序
+      if (this.caseSortBy === 'recommend') {
+        filtered = [...filtered].sort((a, b) => (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0));
+      } else if (this.caseSortBy === 'path') {
+        filtered = [...filtered].sort((a, b) => a.path.localeCompare(b.path));
+      }
+
+      // 按分类分组
+      const groupMap = {};
+      filtered.forEach(c => {
+        if (!groupMap[c.category]) {
+          groupMap[c.category] = { category: c.category, categoryLabel: c.categoryLabel, cases: [] };
+        }
+        groupMap[c.category].cases.push(c);
+      });
+
+      return Object.values(groupMap);
+    },
+
+    /** 激活的 Header 数量 */
+    activeHeaderCount() {
+      return this.debugHeaders.filter(h => h.enabled && h.key).length;
+    },
+
+    /** 激活的 Param 数量 */
+    activeParamCount() {
+      return this.debugParams.filter(p => p.enabled && p.key).length;
+    },
+
+    /** Body 占位符 */
+    bodyPlaceholder() {
+      if (this.bodyType === 'json') return '{\n  "key": "value"\n}';
+      if (this.bodyType === 'form') return 'key1=value1&key2=value2';
+      return '输入原始请求体...';
+    },
+
+    /** 高亮响应 JSON */
+    highlightedResponse() {
+      if (!this.response) return '';
+      try {
+        const json = JSON.parse(this.response.body);
+        return this.syntaxHighlight(JSON.stringify(json, null, 2));
+      } catch (e) {
+        return this.response.body;
+      }
+    },
+  },
+  methods: {
+    // ── 导航 ──────────────────────────────────────────────
+    handleNavClick(key) {
+      this.activeNav = key;
+    },
+
+    // ── 测试用例 ──────────────────────────────────────────
+    getCategoryCount(cat) {
+      return this.allCases.filter(c => c.category === cat).length;
+    },
+
+    handlePreviewCase(caseItem) {
+      this.previewCase = caseItem;
+      this.previewDialogVisible = true;
+    },
+
+    handleApplyFromPreview() {
+      this.previewDialogVisible = false;
+      this.handleApplyCase(this.previewCase);
+    },
+
+    /**
+     * 将测试用例引用到在线调试面板
+     * @param {Object} caseItem 用例对象
+     */
+    handleApplyCase(caseItem) {
+      // 1. 切换到调试标签
+      this.activeNav = 'debug';
+
+      // 2. 填充基础请求信息
+      this.debugMethod = caseItem.method;
+      this.debugPath = caseItem.path;
+
+      // 3. 填充 Headers
+      const newHeaders = (caseItem.headers || []).map(h => ({
+        enabled: true,
+        key: h.key,
+        value: h.value,
+        desc: h.desc || '',
+      }));
+      // 保留一个空行
+      newHeaders.push({ enabled: false, key: '', value: '', desc: '' });
+      this.debugHeaders = newHeaders;
+
+      // 4. 填充 Query Params
+      const newParams = (caseItem.params || []).map(p => ({
+        enabled: true,
+        key: p.key,
+        value: p.value,
+        desc: p.desc || '',
+      }));
+      newParams.push({ enabled: false, key: '', value: '', desc: '' });
+      this.debugParams = newParams;
+
+      // 5. 填充 Body
+      if (caseItem.body) {
+        this.bodyType = 'json';
+        this.debugBody = JSON.stringify(caseItem.body, null, 2);
+        this.debugParamTab = 'body';
+      } else {
+        this.bodyType = 'none';
+        this.debugBody = '';
+        this.debugParamTab = 'headers';
+      }
+
+      // 6. 显示来源提示
+      this.sourceHint = { name: caseItem.name, category: caseItem.categoryLabel };
+
+      // 7. 清空上次响应
+      this.response = null;
+
+      // 8. 添加到历史
+      const exists = this.appliedHistory.findIndex(h => h.id === caseItem.id);
+      if (exists === -1) {
+        this.appliedHistory.unshift({
+          id: caseItem.id,
+          name: caseItem.name,
+          method: caseItem.method,
+          path: caseItem.path,
+          raw: caseItem,
+        });
+        this.currentHistoryIndex = 0;
+      } else {
+        this.currentHistoryIndex = exists;
+      }
+
+      this.$message.success(`已引用「${caseItem.name}」到调试面板`);
+    },
+
+    // ── 在线调试 ──────────────────────────────────────────
+    addHeader() {
+      this.debugHeaders.push({ enabled: true, key: '', value: '', desc: '' });
+    },
+
+    removeHeader(idx) {
+      if (this.debugHeaders.length <= 1) return;
+      this.debugHeaders.splice(idx, 1);
+    },
+
+    addParam() {
+      this.debugParams.push({ enabled: true, key: '', value: '', desc: '' });
+    },
+
+    removeParam(idx) {
+      if (this.debugParams.length <= 1) return;
+      this.debugParams.splice(idx, 1);
+    },
+
+    handleFormatBody() {
+      try {
+        const json = JSON.parse(this.debugBody);
+        this.debugBody = JSON.stringify(json, null, 2);
+        this.$message.success('JSON 格式化成功');
+      } catch (e) {
+        this.$message.error('JSON 格式错误，无法格式化');
+      }
+    },
+
+    handleResetDebug() {
+      this.debugMethod = 'POST';
+      this.debugPath = '';
+      this.debugHeaders = [
+        { enabled: true, key: 'Authorization', value: 'Bearer ', desc: '访问令牌' },
+        { enabled: true, key: 'Content-Type', value: 'application/json', desc: '' },
+        { enabled: false, key: '', value: '', desc: '' },
+      ];
+      this.debugParams = [{ enabled: false, key: '', value: '', desc: '' }];
+      this.bodyType = 'json';
+      this.debugBody = '';
+      this.response = null;
+      this.sourceHint = null;
+      this.currentHistoryIndex = -1;
+    },
+
+    handleLoadHistory(item, index) {
+      this.currentHistoryIndex = index;
+      this.handleApplyCase(item.raw);
+    },
+
+    clearHistory() {
+      this.$confirm('确认清空所有引用记录？', '提示', {
+        confirmButtonText: '确认',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }).then(() => {
+        this.appliedHistory = [];
+        this.currentHistoryIndex = -1;
+      }).catch(() => {});
+    },
+
+    /**
+     * 模拟发送请求（实际场景替换为真实 fetch/axios）
+     */
+    async handleSendRequest() {
+      if (!this.debugPath) return;
+      this.sending = true;
+      this.response = null;
+
+      // 模拟网络延迟
+      const delay = 400 + Math.random() * 800;
+      await new Promise(resolve => setTimeout(resolve, delay));
+
+      // 构造模拟响应
+      const isSuccess = Math.random() > 0.2;
+      const status = isSuccess ? 200 : (Math.random() > 0.5 ? 401 : 400);
+
+      const mockBodies = {
+        200: { code: 0, message: 'success', data: { result: 'ok', timestamp: Date.now(), requestId: 'REQ-' + Math.random().toString(36).slice(2, 10).toUpperCase() } },
+        401: { code: 401, message: 'Unauthorized', error_code: 'AUTH_TOKEN_INVALID' },
+        400: { code: 400, message: 'Bad Request', error_code: 'PARAMS_INVALID', details: [{ field: 'policyType', message: '字段不能为空' }] },
+      };
+
+      const bodyStr = JSON.stringify(mockBodies[status] || mockBodies[200]);
+
+      this.response = {
+        status,
+        statusText: { 200: 'OK', 401: 'Unauthorized', 400: 'Bad Request' }[status] || 'Unknown',
+        time: Math.floor(delay),
+        size: (bodyStr.length / 1024).toFixed(1) + ' KB',
+        body: bodyStr,
+        headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'x-request-id': 'REQ-' + Math.random().toString(36).slice(2, 10).toUpperCase(),
+          'x-ratelimit-remaining': '99',
+          'cache-control': 'no-cache',
+          'date': new Date().toUTCString(),
+        },
+        raw: `HTTP/1.1 ${status}\nContent-Type: application/json\n\n${bodyStr}`,
+      };
+
+      this.sending = false;
+      this.responseTab = 'body';
+    },
+
+    handleSaveToHistory() {
+      this.$message.info('当前调试配置已保存（功能开发中）');
+    },
+
+    handleCopyResponse() {
+      if (!this.response) return;
+      try {
+        navigator.clipboard.writeText(this.response.body);
+        this.$message.success('已复制到剪贴板');
+      } catch (e) {
+        this.$message.warning('复制失败，请手动选择复制');
+      }
+    },
+
+    getStatusClass(status) {
+      if (status >= 200 && status < 300) return 'status-badge--success';
+      if (status >= 400) return 'status-badge--error';
+      return 'status-badge--pending';
+    },
+
+    formatJson(obj) {
+      if (!obj) return '';
+      try { return JSON.stringify(obj, null, 2); } catch (e) { return String(obj); }
+    },
+
+    /**
+     * JSON 语法高亮
+     * @param {string} json 格式化后的 JSON 字符串
+     * @returns {string} 带 HTML span 标签的字符串
+     */
+    syntaxHighlight(json) {
+      return json
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(
+          /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/g,
+          match => {
+            let cls = 'json-number';
+            if (/^"/.test(match)) {
+              cls = /:$/.test(match) ? 'json-key' : 'json-string';
+            } else if (/true|false/.test(match)) {
+              cls = 'json-bool';
+            } else if (/null/.test(match)) {
+              cls = 'json-null';
+            }
+            return `<span class="${cls}">${match}</span>`;
+          }
+        );
+    },
+  },
+});
+</script>
+</body>
+</html>
